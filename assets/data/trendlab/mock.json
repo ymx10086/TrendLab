@@ -1,0 +1,161 @@
+{
+  "date": "2026-05-27",
+  "generated_at": "2026-05-27T12:00:00+00:00",
+  "total_topics": 4,
+  "source_total": 38,
+  "threshold": 4.0,
+  "items": [
+    {
+      "title": "Open-source agent benchmark exposes tool-use failure modes",
+      "url": "https://example.com/agent-benchmark",
+      "source": "github",
+      "summary": "A new benchmark compares how coding agents recover from broken tools, ambiguous instructions, and long-context regressions.",
+      "trendlab_score": {
+        "topic_value_score": 9,
+        "novelty_score": 8,
+        "technical_depth_score": 8,
+        "evidence_score": 8,
+        "reproducibility_score": 9,
+        "audience_interest_score": 8,
+        "creator_value_score": 9,
+        "hype_risk_score": 3,
+        "overall_score": 8.6,
+        "decision": "deep_dive",
+        "reasoning": "Strong creator and research value because the claim can be reproduced with code and concrete task suites."
+      },
+      "content_angle": "Explain why agent benchmarks need failure taxonomy instead of only success rates.",
+      "research_angle": "Run the benchmark across two models and inspect failures by tool category.",
+      "evidence_chain": ["GitHub repo includes tasks", "Benchmark table is published", "HN discussion reports reproduction attempts"],
+      "missing_evidence": ["Longer task horizon", "Cost-normalized evaluation"],
+      "experiment_plan": {
+        "goal": "Compare two coding agents on tool recovery behavior.",
+        "baseline": "Run the default benchmark with the reference agent.",
+        "variants": ["Different model backends", "Tool timeout injection", "Ambiguous task prompts"],
+        "metrics": ["Task success", "Recovery rate", "Token cost", "Wall-clock time"],
+        "difficulty": "medium"
+      },
+      "creator_topics": {
+        "wechat_title": "AI Agent 真正难的不是写代码，而是工具出错后怎么办",
+        "xiaohongshu_title": "这个 Agent Benchmark 很适合拿来做实测",
+        "bilibili_title": "我用新 Benchmark 测了两个 Coding Agent",
+        "one_sentence_hook": "Agent 能不能用，关键要看它失败后怎么恢复。",
+        "outline": ["问题背景", "Benchmark 怎么测", "实测方案", "结果怎么看"],
+        "cover_prompt": "Minimal editorial cover showing AI agent tools, failed tasks, benchmark grid, clean white workspace"
+      }
+    },
+    {
+      "title": "Startup claims 10x cheaper inference with custom routing",
+      "url": "https://example.com/inference-routing",
+      "source": "twitter",
+      "summary": "A startup says its routing layer cuts LLM inference cost by 10x, but the post has no benchmark details or workload distribution.",
+      "trendlab_score": {
+        "topic_value_score": 6,
+        "novelty_score": 5,
+        "technical_depth_score": 4,
+        "evidence_score": 2,
+        "reproducibility_score": 3,
+        "audience_interest_score": 7,
+        "creator_value_score": 5,
+        "hype_risk_score": 8,
+        "overall_score": 4.4,
+        "decision": "possible_hype",
+        "reasoning": "High engagement but weak evidence; no reproducible benchmark, code, or workload assumptions."
+      },
+      "content_angle": "Use it as a case study on how to read AI infrastructure claims.",
+      "research_angle": "Define a routing baseline and require latency, quality, and cost tradeoff curves.",
+      "evidence_chain": ["Company announcement", "Social media engagement"],
+      "missing_evidence": ["Benchmark suite", "Request distribution", "Quality degradation data", "Independent users"],
+      "experiment_plan": {
+        "goal": "Test whether simple model routing can reduce cost without quality loss.",
+        "baseline": "Single strong model for all requests.",
+        "variants": ["Rule-based routing", "Embedding-based routing", "Confidence-gated fallback"],
+        "metrics": ["Cost per 1k requests", "Accuracy", "Latency", "Fallback rate"],
+        "difficulty": "medium"
+      },
+      "creator_topics": {
+        "wechat_title": "LLM 推理成本降低 10 倍？先看这 4 个证据",
+        "xiaohongshu_title": "AI 基建宣传里的 10x，要怎么判断真假",
+        "bilibili_title": "别急着信 10x 降本：我们设计一个路由实验",
+        "one_sentence_hook": "所有 10x claim 都应该先回答：和谁比、在哪些请求上比。",
+        "outline": ["Claim 是什么", "证据缺什么", "怎么设计实验", "创作者如何跟进"],
+        "cover_prompt": "Clean tech cover with routing graph, cost curve, warning badge, neutral palette"
+      }
+    },
+    {
+      "title": "New paper proposes sparse video reasoning adapter",
+      "url": "https://example.com/video-adapter",
+      "source": "reddit",
+      "summary": "A research preprint introduces a sparse adapter for video reasoning tasks and reports gains on two benchmarks.",
+      "trendlab_score": {
+        "topic_value_score": 7,
+        "novelty_score": 7,
+        "technical_depth_score": 8,
+        "evidence_score": 6,
+        "reproducibility_score": 5,
+        "audience_interest_score": 6,
+        "creator_value_score": 7,
+        "hype_risk_score": 4,
+        "overall_score": 6.8,
+        "decision": "quick_note",
+        "reasoning": "Good technical angle and benchmark evidence, but needs code or independent reproduction before a deep dive."
+      },
+      "content_angle": "Explain sparse adapters as a practical way to reduce video reasoning cost.",
+      "research_angle": "Compare against full fine-tuning and frame sampling baselines.",
+      "evidence_chain": ["Preprint claims benchmark gains", "Method section gives ablation table"],
+      "missing_evidence": ["Open-source code", "Real-world video tasks", "Compute cost comparison"],
+      "experiment_plan": {
+        "goal": "Check whether the sparse adapter helps under a fixed compute budget.",
+        "baseline": "Frame sampling plus standard adapter.",
+        "variants": ["Sparse adapter", "Full adapter", "Different frame budgets"],
+        "metrics": ["Accuracy", "GPU memory", "Training time", "Inference latency"],
+        "difficulty": "high"
+      },
+      "creator_topics": {
+        "wechat_title": "视频理解又一个省算力思路：Sparse Adapter 值得看吗",
+        "xiaohongshu_title": "视频 AI 新论文：少看几帧也能推理？",
+        "bilibili_title": "Sparse Video Adapter 论文速读",
+        "one_sentence_hook": "视频模型的核心矛盾，是看得越多越贵，看得越少越容易漏。",
+        "outline": ["论文问题", "方法直觉", "实验结果", "还缺什么证据"],
+        "cover_prompt": "Video frames, sparse selected nodes, AI research paper layout, crisp modern style"
+      }
+    },
+    {
+      "title": "Model Context Protocol plugin ecosystem grows fast",
+      "url": "https://example.com/mcp-plugins",
+      "source": "ossinsight",
+      "summary": "Several MCP plugin repositories are trending, suggesting growing interest in connecting AI coding tools with local workflows.",
+      "trendlab_score": {
+        "topic_value_score": 7,
+        "novelty_score": 5,
+        "technical_depth_score": 6,
+        "evidence_score": 6,
+        "reproducibility_score": 7,
+        "audience_interest_score": 8,
+        "creator_value_score": 8,
+        "hype_risk_score": 5,
+        "overall_score": 7.1,
+        "decision": "watchlist",
+        "reasoning": "Useful creator angle and easy demos, but ecosystem quality varies and durable adoption is still unclear."
+      },
+      "content_angle": "Curate the practical MCP plugins that actually save time in AI coding workflows.",
+      "research_angle": "Track adoption, maintenance quality, and security boundaries across plugin repos.",
+      "evidence_chain": ["OSS Insight trending repos", "Multiple independent plugin examples", "Developer workflow relevance"],
+      "missing_evidence": ["Retention data", "Security review", "Cross-tool compatibility matrix"],
+      "experiment_plan": {
+        "goal": "Build a small daily workflow using three MCP plugins and measure friction.",
+        "baseline": "Manual browser and shell workflow.",
+        "variants": ["Filesystem plugin", "GitHub plugin", "Docs/search plugin"],
+        "metrics": ["Setup time", "Task completion time", "Failure cases", "Permission risk"],
+        "difficulty": "low"
+      },
+      "creator_topics": {
+        "wechat_title": "MCP 插件生态正在成形，但哪些真的有用？",
+        "xiaohongshu_title": "我筛了几个 MCP 插件，适合 AI 编程工作流",
+        "bilibili_title": "MCP 插件实测：AI 编程能省多少步骤",
+        "one_sentence_hook": "MCP 的价值不是概念，而是能不能把每天重复的步骤消掉。",
+        "outline": ["MCP 是什么", "为什么现在火", "实测三个插件", "安全边界"],
+        "cover_prompt": "Developer desk with plugin cards, AI assistant sidebar, clean Linear-inspired interface"
+      }
+    }
+  ]
+}

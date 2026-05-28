@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TrendLab · AI Tech Topic Radar</title>
+  <link rel="stylesheet" href="assets/css/trendlab.css">
+</head>
+<body>
+  <main class="tl-shell">
+    <header class="tl-header">
+      <div>
+        <p class="tl-kicker">AI Tech Topic Radar</p>
+        <h1>TrendLab</h1>
+        <p id="reportDate" class="tl-date">Loading report...</p>
+      </div>
+      <div class="tl-header-actions">
+        <button id="exportJsonBtn" class="tl-button tl-button-secondary" type="button">Export JSON</button>
+        <a id="sourceJsonLink" class="tl-button" href="assets/data/trendlab/latest.json">Open JSON</a>
+      </div>
+    </header>
+
+    <section id="stateBanner" class="tl-state tl-loading">Loading TrendLab data...</section>
+
+    <section class="tl-overview" aria-label="Overview">
+      <article class="tl-metric">
+        <span>Horizon Topics</span>
+        <strong id="metricTotal">--</strong>
+      </article>
+      <article class="tl-metric">
+        <span>Deep Dive</span>
+        <strong id="metricDeepDive">--</strong>
+      </article>
+      <article class="tl-metric">
+        <span>Quick Note</span>
+        <strong id="metricQuickNote">--</strong>
+      </article>
+      <article class="tl-metric">
+        <span>Watchlist</span>
+        <strong id="metricWatchlist">--</strong>
+      </article>
+      <article class="tl-metric">
+        <span>Possible Hype</span>
+        <strong id="metricHype">--</strong>
+      </article>
+      <article class="tl-metric">
+        <span>Experiment Candidates</span>
+        <strong id="metricExperiments">--</strong>
+      </article>
+    </section>
+
+    <section class="tl-panel tl-top-panel">
+      <div class="tl-section-head">
+        <div>
+          <p class="tl-eyebrow">Score Lens</p>
+          <h2>Highest TrendLab Signals</h2>
+        </div>
+      </div>
+      <div id="topTopics" class="tl-top-grid"></div>
+    </section>
+
+    <section class="tl-controls" aria-label="Topic controls">
+      <label class="tl-search">
+        <span>Search</span>
+        <input id="searchInput" type="search" placeholder="Search topic, evidence, title idea...">
+      </label>
+      <label>
+        <span>Decision</span>
+        <select id="decisionFilter">
+          <option value="all">All decisions</option>
+          <option value="deep_dive">Deep Dive</option>
+          <option value="quick_note">Quick Note</option>
+          <option value="watchlist">Watchlist</option>
+          <option value="possible_hype">Possible Hype</option>
+          <option value="ignore">Ignore</option>
+        </select>
+      </label>
+      <label>
+        <span>Source</span>
+        <select id="sourceFilter">
+          <option value="all">All sources</option>
+        </select>
+      </label>
+      <label>
+        <span>Sort</span>
+        <select id="sortSelect">
+          <option value="overall_score">Overall score</option>
+          <option value="creator_value_score">Creator value</option>
+          <option value="reproducibility_score">Reproducibility</option>
+          <option value="hype_risk_score">Hype risk</option>
+        </select>
+      </label>
+    </section>
+
+    <section class="tl-main-grid">
+      <div class="tl-panel">
+        <div class="tl-section-head">
+          <div>
+          <p class="tl-eyebrow">Topic Cards</p>
+            <h2>All Horizon Hotspots</h2>
+          </div>
+          <span id="resultCount" class="tl-count">0 shown</span>
+        </div>
+        <div id="topicCards" class="tl-card-grid"></div>
+        <div id="emptyState" class="tl-empty" hidden>No data</div>
+      </div>
+
+      <aside class="tl-side-stack">
+        <section class="tl-panel">
+          <div class="tl-section-head compact">
+            <div>
+              <p class="tl-eyebrow">Creator Studio</p>
+              <h2>Title Pool</h2>
+            </div>
+          </div>
+          <div id="creatorStudio" class="tl-list"></div>
+        </section>
+
+        <section class="tl-panel">
+          <div class="tl-section-head compact">
+            <div>
+              <p class="tl-eyebrow">Experiment Lab</p>
+              <h2>Reproducible Ideas</h2>
+            </div>
+          </div>
+          <div id="experimentLab" class="tl-list"></div>
+        </section>
+
+        <section class="tl-panel">
+          <div class="tl-section-head compact">
+            <div>
+              <p class="tl-eyebrow">Hype Radar</p>
+              <h2>Needs Evidence</h2>
+            </div>
+          </div>
+          <div id="hypeRadar" class="tl-list"></div>
+        </section>
+      </aside>
+    </section>
+  </main>
+
+  <div id="drawerOverlay" class="tl-overlay" hidden></div>
+  <aside id="detailDrawer" class="tl-drawer" aria-hidden="true" aria-label="Topic detail">
+    <div class="tl-drawer-head">
+      <div>
+        <p id="drawerDecision" class="tl-badge">No data</p>
+        <h2 id="drawerTitle">No data</h2>
+      </div>
+      <button id="closeDrawerBtn" class="tl-icon-button" type="button" aria-label="Close details">×</button>
+    </div>
+    <div id="drawerBody" class="tl-drawer-body"></div>
+  </aside>
+
+  <div id="toast" class="tl-toast" role="status" aria-live="polite" hidden>Copied</div>
+
+  <script src="assets/js/trendlab.js"></script>
+</body>
+</html>
