@@ -42,6 +42,13 @@ class TestOpenAIClientInit:
         client = OpenAIClient(_make_config())
         assert str(client.client.base_url).rstrip("/").endswith("api.minimax.io/v1")
 
+    def test_uses_configured_timeout(self, monkeypatch):
+        monkeypatch.setenv("MINIMAX_API_KEY", "test-key")
+        with patch("src.ai.client.AsyncOpenAI") as mock_openai:
+            OpenAIClient(_make_config(timeout_sec=45))
+        timeout = mock_openai.call_args.kwargs["timeout"]
+        assert timeout.read == 45
+
     def test_uses_custom_base_url(self, monkeypatch):
         monkeypatch.setenv("MINIMAX_API_KEY", "test-key")
         client = OpenAIClient(_make_config(base_url="https://api.minimaxi.com/v1"))
@@ -78,6 +85,7 @@ class TestOpenAIClientComplete:
         assert call_kwargs["model"] == "MiniMax-M2.7"
         # response_format should NOT be present (MiniMax doesn't support it)
         assert "response_format" not in call_kwargs
+        assert call_kwargs["extra_body"] == {"reasoning_split": True}
 
     def test_temperature_zero_clamped_for_minimax(self, monkeypatch):
         monkeypatch.setenv("MINIMAX_API_KEY", "test-key")

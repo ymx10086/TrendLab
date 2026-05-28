@@ -134,6 +134,56 @@ def test_successful_fetch_returns_items(monkeypatch):
     assert result[0].metadata["favorite_count"] == 10
 
 
+def test_apify_token_sent_in_header_not_url(monkeypatch):
+    monkeypatch.setenv("APIFY_TOKEN", "test_token")
+    since = datetime.now(timezone.utc) - timedelta(hours=1)
+    seen_requests = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen_requests.append(request)
+        assert "token=" not in str(request.url)
+        assert request.headers.get("Authorization") == "Bearer test_token"
+        if "/runs" in request.url.path and request.method == "POST":
+            return httpx.Response(200, json=_run_resp())
+        if "/actor-runs/" in request.url.path:
+            return httpx.Response(200, json=_status_resp())
+        if "/datasets/" in request.url.path:
+            return httpx.Response(200, json=[_tweet("1")])
+        raise AssertionError(f"Unexpected: {request.url}")
+
+    transport = httpx.MockTransport(handler)
+    client = httpx.AsyncClient(transport=transport)
+    result = asyncio.run(TwitterScraper(_make_config(), client).fetch(since))
+    asyncio.run(client.aclose())
+
+    assert len(result) == 1
+    assert len(seen_requests) == 3
+
+
+def test_profile_users_are_sent_as_x_urls(monkeypatch):
+    monkeypatch.setenv("APIFY_TOKEN", "test_token")
+    captured = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if "/runs" in request.url.path and request.method == "POST":
+            captured["payload"] = request.read()
+            return httpx.Response(200, json=_run_resp())
+        if "/actor-runs/" in request.url.path:
+            return httpx.Response(200, json=_status_resp())
+        if "/datasets/" in request.url.path:
+            return httpx.Response(200, json=[])
+        raise AssertionError(f"Unexpected: {request.url}")
+
+    transport = httpx.MockTransport(handler)
+    client = httpx.AsyncClient(transport=transport)
+    asyncio.run(TwitterScraper(_make_config(users=["karpathy", "@ylecun"]), client).fetch(
+        datetime.now(timezone.utc) - timedelta(hours=1)
+    ))
+    asyncio.run(client.aclose())
+
+    assert b'"profile_urls":["https://x.com/karpathy","https://x.com/ylecun"]' in captured["payload"]
+
+
 def test_metadata_keys_aligned_for_analyzer(monkeypatch):
     """Analyzer reads favorite_count/retweet_count/reply_count — verify they are set."""
     monkeypatch.setenv("APIFY_TOKEN", "test_token")
@@ -415,6 +465,4 @@ def test_fetch_replies_no_conversation_id_returns_empty(monkeypatch):
     result = asyncio.run(scraper.fetch_replies_for_item(item))
     asyncio.run(client.aclose())
     assert result == []
-
-
 

@@ -1,0 +1,47 @@
+{
+  "date": "2026-05-27",
+  "generated_at": "2026-05-27T12:00:00+00:00",
+  "total_topics": 1,
+  "source_total": 1,
+  "threshold": 4.0,
+  "items": [
+    {
+      "title": "Mock TrendLab topic",
+      "url": "https://example.com/mock",
+      "source": "mock",
+      "summary": "This lightweight latest.json lets the TrendLab page render before a real run copies outputs/trendlab/YYYY-MM-DD.json here.",
+      "trendlab_score": {
+        "topic_value_score": 7,
+        "novelty_score": 6,
+        "technical_depth_score": 6,
+        "evidence_score": 5,
+        "reproducibility_score": 6,
+        "audience_interest_score": 7,
+        "creator_value_score": 7,
+        "hype_risk_score": 4,
+        "overall_score": 6.7,
+        "decision": "watchlist",
+        "reasoning": "Run `uv run horizon-trendlab --hours 24` to replace this with live data. TrendLab labels are display annotations only, not a second filter."
+      },
+      "content_angle": "Preview the TrendLab interface.",
+      "research_angle": "Use live Horizon data for real analysis.",
+      "evidence_chain": ["Mock data file"],
+      "missing_evidence": ["Live TrendLab run"],
+      "experiment_plan": {
+        "goal": "Open the page and verify layout states.",
+        "baseline": "Mock JSON",
+        "variants": ["Live JSON"],
+        "metrics": ["Cards render", "Drawer opens", "Copy actions work"],
+        "difficulty": "low"
+      },
+      "creator_topics": {
+        "wechat_title": "TrendLab 预览",
+        "xiaohongshu_title": "AI 科技选题工作台预览",
+        "bilibili_title": "TrendLab 页面演示",
+        "one_sentence_hook": "真实运行后，这里会变成你的 AI 科技选题雷达。",
+        "outline": ["打开页面", "检查卡片", "运行 CLI"],
+        "cover_prompt": "Clean AI topic radar workspace, cards and score pills"
+      }
+    }
+  ]
+}

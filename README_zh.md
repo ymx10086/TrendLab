@@ -257,7 +257,7 @@ cp data/config.example.json data/config.json  # 自定义信息源
     ]
   },
   "filtering": {
-    "ai_score_threshold": 6.0
+    "ai_score_threshold": 4.0
   }
 }
 ```

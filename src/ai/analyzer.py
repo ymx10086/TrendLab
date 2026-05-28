@@ -41,15 +41,30 @@ class ContentAnalyzer:
         concurrency = getattr(config, "analysis_concurrency", 1)
         return max(concurrency, 1)
 
+    def _get_item_timeout_sec(self) -> float:
+        """Return the configured per-item analysis timeout, clamped to 5s+."""
+        config = getattr(self.client, "config", None)
+        timeout_sec = getattr(config, "analysis_item_timeout_sec", 75.0)
+        return max(float(timeout_sec), 5.0)
+
     async def analyze_batch(self, items: List[ContentItem]) -> List[ContentItem]:
         throttle_sec = self._get_throttle_sec()
         concurrency = self._get_concurrency()
+        item_timeout_sec = self._get_item_timeout_sec()
         semaphore = asyncio.Semaphore(concurrency)
 
         async def _process(item: ContentItem, index: int, progress_task) -> ContentItem:
             async with semaphore:
                 try:
-                    await self._analyze_item(item)
+                    await asyncio.wait_for(
+                        self._analyze_item(item),
+                        timeout=item_timeout_sec,
+                    )
+                except asyncio.TimeoutError:
+                    print(f"Warning: analysis timed out for {item.id}, using defaults")
+                    item.ai_score = 0.0
+                    item.ai_reason = "Analysis timed out"
+                    item.ai_summary = item.title
                 except Exception as e:
                     print(f"Error analyzing item {item.id}: {e}")
                     item.ai_score = 0.0

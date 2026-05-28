@@ -107,3 +107,32 @@ def test_apply_source_filter_handles_twitter_and_openbb() -> None:
     assert filtered.sources.twitter.enabled is True
     assert filtered.sources.openbb.enabled is False
     assert filtered.sources.openbb.watchlists == []
+
+
+def test_apply_source_filter_handles_ossinsight() -> None:
+    config = Config.model_validate(
+        {
+            "ai": {
+                "provider": AIProvider.OPENAI,
+                "model": "test-model",
+                "api_key_env": "OPENAI_API_KEY",
+            },
+            "sources": {
+                "github": [{"type": "user_events", "username": "torvalds"}],
+                "ossinsight": {
+                    "enabled": True,
+                    "languages": ["All", "Python"],
+                    "keywords": ["llm"],
+                },
+            },
+            "filtering": {},
+        }
+    )
+
+    filtered, chosen, unknown = apply_source_filter(config, ["ossinsight"])
+
+    assert chosen == ["ossinsight"]
+    assert unknown == []
+    assert filtered.sources.github == []
+    assert filtered.sources.ossinsight.enabled is True
+    assert filtered.sources.ossinsight.languages == ["All", "Python"]

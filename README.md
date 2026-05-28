@@ -249,7 +249,7 @@ Minimal manual configuration:
     ]
   },
   "filtering": {
-    "ai_score_threshold": 6.0
+    "ai_score_threshold": 4.0
   }
 }
 ```
@@ -304,6 +304,39 @@ Horizon can publish or deliver the generated briefing in several ways:
 | **MCP Server** | Exposes Horizon pipeline steps as tools so AI assistants can fetch, score, filter, enrich, summarize, and run the full workflow |
 
 For setup details, see the [Configuration Guide](docs/configuration.md). For MCP tool references and client setup, see [`src/mcp/README.md`](src/mcp/README.md) and [`src/mcp/integration.md`](src/mcp/integration.md).
+
+## TrendLab Mode
+
+TrendLab is an optional AI-tech topic radar for creators and researchers. It reuses Horizon's existing fetch → deduplicate → AI score → filter pipeline, then adds a second analysis layer that annotates every Horizon-selected item with creator/research scores. TrendLab labels such as deep dive, quick note, watchlist, or possible hype are display labels only; they do not remove items from the original daily briefing.
+
+Run it locally:
+
+```bash
+uv run horizon-trendlab --hours 24
+
+# Optional: limit cost while previewing
+uv run horizon-trendlab --hours 24 --max-topics 12
+```
+
+TrendLab writes:
+
+- `outputs/trendlab/YYYY-MM-DD.md`
+- `outputs/trendlab/YYYY-MM-DD.json`
+- `docs/assets/data/trendlab/latest.json` for the static frontend
+
+Open the frontend:
+
+```bash
+python -m http.server 8000 -d docs
+```
+
+Then visit `http://localhost:8000/trendlab.html`. The page includes mock data at `docs/assets/data/trendlab/mock.json`, so it can be previewed before a live run.
+
+Test TrendLab:
+
+```bash
+uv run pytest tests/test_trendlab.py -q
+```
 
 ## Supported By
 

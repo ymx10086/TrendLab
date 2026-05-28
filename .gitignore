@@ -44,6 +44,8 @@ data/subscribers.json
 data/mcp.secrets.json
 data/mcp-secrets.json
 data/mcp-runs/
+outputs/trendlab/*.json
+outputs/trendlab/*.md
 
 docs/_posts/*.md
 

@@ -7,7 +7,6 @@ For items that pass the score threshold, this module:
 
 import asyncio
 import json
-import re
 import sys
 import os
 from typing import List, Optional
@@ -19,9 +18,48 @@ from .client import AIClient
 from .prompts import (
     CONCEPT_EXTRACTION_SYSTEM, CONCEPT_EXTRACTION_USER,
     CONTENT_ENRICHMENT_SYSTEM, CONTENT_ENRICHMENT_USER,
+    ENRICHMENT_TRANSLATION_SYSTEM, ENRICHMENT_TRANSLATION_USER,
 )
 from .utils import parse_json_response
 from ..models import ContentItem
+
+
+LANGUAGE_FIELD_HINTS = {
+    "en": {
+        "title": "short headline in English, <=15 words",
+        "whats_new": "1-2 complete English sentences",
+        "why_it_matters": "1-2 complete English sentences",
+        "key_details": "1-2 complete English sentences",
+        "background": "2-4 complete English sentences, or empty string",
+        "community_discussion": "1-3 complete English sentences, or empty string",
+    },
+    "zh": {
+        "title": "用中文写一个简短标题，不超过15个词",
+        "whats_new": "用中文写1-2句完整句子",
+        "why_it_matters": "用中文写1-2句完整句子",
+        "key_details": "用中文写1-2句完整句子",
+        "background": "用中文写2-4句完整句子，或空字符串",
+        "community_discussion": "用中文写1-3句完整句子，或空字符串",
+    },
+}
+
+LANGUAGE_RULES = {
+    "en": "- Every *_en field must be written in English.",
+    "zh": (
+        "- Every *_zh field MUST be written in Simplified Chinese. "
+        "Only keep technical abbreviations, acronyms, and widely-used proper nouns "
+        '(for example "GPT-4", "CUDA", "Rust") in English.'
+    ),
+}
+
+ENRICHMENT_FIELDS = (
+    "title",
+    "whats_new",
+    "why_it_matters",
+    "key_details",
+    "background",
+    "community_discussion",
+)
 
 
 class ContentEnricher:
@@ -36,6 +74,45 @@ class ContentEnricher:
         concurrency = getattr(config, "enrichment_concurrency", 1)
         return max(concurrency, 1)
 
+    def _get_languages(self) -> list[str]:
+        """Return configured summary languages supported by enrichment."""
+        config = getattr(self.client, "config", None)
+        languages = getattr(config, "languages", None) or ["en"]
+        selected = [lang for lang in languages if lang in LANGUAGE_FIELD_HINTS]
+        return selected or ["en"]
+
+    def _get_concept_max_tokens(self) -> int:
+        config = getattr(self.client, "config", None)
+        return max(int(getattr(config, "concept_extraction_max_tokens", 512)), 128)
+
+    def _get_enrichment_max_tokens(self) -> int:
+        config = getattr(self.client, "config", None)
+        return max(int(getattr(config, "enrichment_max_tokens", 4096)), 512)
+
+    def _get_translation_max_tokens(self) -> int:
+        config = getattr(self.client, "config", None)
+        return max(int(getattr(config, "translation_max_tokens", 4096)), 512)
+
+    def _get_item_timeout_sec(self) -> float:
+        config = getattr(self.client, "config", None)
+        return max(float(getattr(config, "enrichment_item_timeout_sec", 75.0)), 5.0)
+
+    def _get_web_search_timeout_sec(self) -> float:
+        config = getattr(self.client, "config", None)
+        return max(float(getattr(config, "web_search_timeout_sec", 10.0)), 1.0)
+
+    def _build_enrichment_contract(self) -> tuple[str, str]:
+        """Build the English enrichment instructions and JSON schema example."""
+        lang = "en"
+        rules = LANGUAGE_RULES[lang]
+        lines = ["{"]
+        hints = LANGUAGE_FIELD_HINTS[lang]
+        for field in ENRICHMENT_FIELDS:
+            lines.append(f'  "{field}_{lang}": "<{hints[field]}>",')
+        lines.append('  "sources": ["<url from search results>", "..."]')
+        lines.append("}")
+        return rules, "\n".join(lines)
+
     async def enrich_batch(self, items: List[ContentItem]) -> None:
         """Enrich items in-place with background knowledge.
 
@@ -48,7 +125,12 @@ class ContentEnricher:
         async def _process(item: ContentItem, progress_task) -> None:
             async with semaphore:
                 try:
-                    await self._enrich_item(item)
+                    await asyncio.wait_for(
+                        self._enrich_item(item),
+                        timeout=self._get_item_timeout_sec(),
+                    )
+                except asyncio.TimeoutError:
+                    print(f"Warning: enrichment timed out for {item.id}, skipping enrichment")
                 except Exception as e:
                     print(f"Error enriching item {item.id}: {e}")
             progress.advance(progress_task)
@@ -78,7 +160,10 @@ class ContentEnricher:
             sys.stderr = open(os.devnull, "w")
             try:
                 ddgs = DDGS()
-                results = await asyncio.to_thread(ddgs.text, query, max_results=max_results)
+                results = await asyncio.wait_for(
+                    asyncio.to_thread(ddgs.text, query, max_results=max_results),
+                    timeout=self._get_web_search_timeout_sec(),
+                )
             finally:
                 sys.stderr.close()
                 sys.stderr = stderr
@@ -119,6 +204,7 @@ class ContentEnricher:
             response = await self.client.complete(
                 system=CONCEPT_EXTRACTION_SYSTEM,
                 user=user_prompt,
+                max_tokens=self._get_concept_max_tokens(),
             )
             result = self._parse_json_response(response)
             if result is None:
@@ -172,6 +258,7 @@ class ContentEnricher:
         available_urls = {r["url"]: r["title"] for r in all_results if r.get("url")}
 
         # Step 3: AI generates background grounded in search results
+        language_rules, output_schema = self._build_enrichment_contract()
         user_prompt = CONTENT_ENRICHMENT_USER.format(
             title=item.title,
             url=str(item.url),
@@ -182,11 +269,14 @@ class ContentEnricher:
             content=content_text,
             comments_section=f"\n**Community Comments:**\n{comments_text}" if comments_text else "",
             web_context=web_context or "No web search results available.",
+            language_rules=language_rules,
+            output_schema=output_schema,
         )
 
         response = await self.client.complete(
             system=CONTENT_ENRICHMENT_SYSTEM,
             user=user_prompt,
+            max_tokens=self._get_enrichment_max_tokens(),
         )
 
         # Parse JSON response with robust fallback
@@ -229,7 +319,40 @@ class ContentEnricher:
             if valid:
                 item.metadata["sources"] = valid
 
+        if "zh" in self._get_languages():
+            await self._translate_enrichment_to_zh(item)
+
         # Backward-compatible fallback fields (English as default)
         item.metadata["detailed_summary"] = item.metadata.get("detailed_summary_en", "")
         item.metadata["background"] = item.metadata.get("background_en", "")
         item.metadata["community_discussion"] = item.metadata.get("community_discussion_en", "")
+
+    async def _translate_enrichment_to_zh(self, item: ContentItem) -> None:
+        """Translate English enrichment fields into Simplified Chinese."""
+        payload = {
+            "title_en": item.metadata.get("title_en") or item.title,
+            "detailed_summary_en": item.metadata.get("detailed_summary_en") or item.ai_summary or "",
+            "background_en": item.metadata.get("background_en") or "",
+            "community_discussion_en": item.metadata.get("community_discussion_en") or "",
+        }
+        response = await self.client.complete(
+            system=ENRICHMENT_TRANSLATION_SYSTEM,
+            user=ENRICHMENT_TRANSLATION_USER.format(
+                english_json=json.dumps(payload, ensure_ascii=False, indent=2)
+            ),
+            max_tokens=self._get_translation_max_tokens(),
+        )
+        result = self._parse_json_response(response)
+        if result is None:
+            print(f"Warning: could not parse enrichment translation response for {item.id}, using English fallback")
+            return
+
+        for key in (
+            "title_zh",
+            "detailed_summary_zh",
+            "background_zh",
+            "community_discussion_zh",
+        ):
+            value = result.get(key)
+            if isinstance(value, str):
+                item.metadata[key] = value

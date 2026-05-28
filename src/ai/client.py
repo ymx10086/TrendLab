@@ -3,6 +3,7 @@
 import os
 from abc import ABC, abstractmethod
 from typing import Optional
+import httpx
 from openai import AsyncAzureOpenAI, AsyncOpenAI
 from anthropic import AsyncAnthropic
 from google import genai
@@ -56,7 +57,10 @@ class AnthropicClient(AIClient):
             else:
                 raise ValueError(f"Missing API key: {config.api_key_env}")
 
-        kwargs = {"api_key": api_key}
+        kwargs = {
+            "api_key": api_key,
+            "timeout": httpx.Timeout(config.timeout_sec, connect=10.0),
+        }
         if config.base_url:
             kwargs["base_url"] = config.base_url
 
@@ -136,7 +140,10 @@ class OpenAIClient(AIClient):
             else:
                 raise ValueError(f"Missing API key: {config.api_key_env}")
 
-        kwargs = {"api_key": api_key}
+        kwargs = {
+            "api_key": api_key,
+            "timeout": httpx.Timeout(config.timeout_sec, connect=10.0),
+        }
         base_url = config.base_url or self._DEFAULT_BASE_URLS.get(config.provider.value)
         if base_url:
             kwargs["base_url"] = base_url
@@ -227,6 +234,8 @@ class OpenAIClient(AIClient):
             request_kwargs["temperature"] = temperature
         if self.provider not in self._NO_RESPONSE_FORMAT:
             request_kwargs["response_format"] = {"type": "json_object"}
+        if self.provider == "minimax":
+            request_kwargs["extra_body"] = {"reasoning_split": True}
         return await self.client.chat.completions.create(**request_kwargs)
 
     @staticmethod

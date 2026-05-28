@@ -62,6 +62,13 @@ class AIConfig(BaseModel):
     api_key_env: str
     temperature: float = 0.3
     max_tokens: int = 4096
+    timeout_sec: float = 120.0
+    concept_extraction_max_tokens: int = 512
+    enrichment_max_tokens: int = 4096
+    translation_max_tokens: int = 4096
+    analysis_item_timeout_sec: float = 75.0
+    enrichment_item_timeout_sec: float = 75.0
+    web_search_timeout_sec: float = 10.0
     throttle_sec: float = 0.0
     analysis_concurrency: int = 1
     enrichment_concurrency: int = 1
@@ -312,7 +319,7 @@ class EmailConfig(BaseModel):
 class FilteringConfig(BaseModel):
     """Content filtering configuration."""
 
-    ai_score_threshold: float = 7.0
+    ai_score_threshold: float = 4.0
     time_window_hours: int = 24
 
 

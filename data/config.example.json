@@ -6,6 +6,9 @@
     "api_key_env": "OPENAI_API_KEY",
     "temperature": 0.3,
     "max_tokens": 4096,
+    "analysis_item_timeout_sec": 75,
+    "enrichment_item_timeout_sec": 75,
+    "web_search_timeout_sec": 10,
     "throttle_sec": 0,
     "analysis_concurrency": 1,
     "enrichment_concurrency": 1
@@ -110,7 +113,7 @@
     }
   },
   "filtering": {
-    "ai_score_threshold": 6.0,
+    "ai_score_threshold": 4.0,
     "time_window_hours": 24
   },
   "webhook": {

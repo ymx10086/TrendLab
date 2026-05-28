@@ -94,3 +94,20 @@ def test_analyze_batch_concurrent_preserves_order(monkeypatch):
     result = asyncio.run(analyzer.analyze_batch(items))
 
     assert [item.id for item in result] == [item.id for item in items]
+
+
+def test_analyze_batch_times_out_single_item(monkeypatch):
+    client = SimpleNamespace(config=SimpleNamespace(analysis_item_timeout_sec=5))
+    analyzer = ContentAnalyzer(client)
+    items = [_make_item("rss:test:1")]
+
+    async def fake_analyze_item(item):
+        await asyncio.sleep(10)
+
+    monkeypatch.setattr(analyzer, "_analyze_item", fake_analyze_item)
+    monkeypatch.setattr(analyzer, "_get_item_timeout_sec", lambda: 0.01)
+
+    result = asyncio.run(analyzer.analyze_batch(items))
+
+    assert result[0].ai_score == 0.0
+    assert result[0].ai_reason == "Analysis timed out"

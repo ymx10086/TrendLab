@@ -101,15 +101,7 @@ Respond with valid JSON only:
 
 CONTENT_ENRICHMENT_SYSTEM = """You are a knowledgeable technical writer who helps readers understand important news in context.
 
-Given a high-scoring news item, its content, and web search results about the topic, your job is to produce a structured analysis.
-
-Provide EACH text field in BOTH English and Chinese. Use the following key naming convention:
-- title_en / title_zh
-- whats_new_en / whats_new_zh
-- why_it_matters_en / why_it_matters_zh
-- key_details_en / key_details_zh
-- background_en / background_zh
-- community_discussion_en / community_discussion_zh
+Given a high-scoring news item, its content, and web search results about the topic, your job is to produce a structured analysis as strict JSON.
 
 Field definitions:
 0. **title** (one short phrase, ≤15 words): A clear, accurate headline for the news item.
@@ -135,9 +127,10 @@ Guidelines:
 - Use the web search results to ensure accuracy, especially for recent projects, tools, or events
 - If the news is self-explanatory and needs no background, return an empty string for both background fields
 - For **sources**: pick 1-3 URLs from the Web Search Results that you actually relied on for the background fields. Only use URLs that appear verbatim in the search results above — do not invent or modify URLs.
+- Return JSON only. Do not include Markdown fences, prose before the JSON, or comments.
 """
 
-CONTENT_ENRICHMENT_USER = """Provide a structured bilingual analysis for the following news item.
+CONTENT_ENRICHMENT_USER = """Provide a structured analysis for the following news item.
 
 **News Item:**
 - Title: {title}
@@ -154,19 +147,29 @@ CONTENT_ENRICHMENT_USER = """Provide a structured bilingual analysis for the fol
 **Web Search Results (for grounding):**
 {web_context}
 
-Respond with valid JSON only. Each _en field must be in English; each _zh field MUST be in Simplified Chinese (中文). Every field MUST be at least one complete sentence (except community_discussion fields when no comments exist):
+{language_rules}
+
+Respond with valid JSON only. Follow this exact schema and include every listed key:
+{output_schema}"""
+
+ENRICHMENT_TRANSLATION_SYSTEM = """You translate structured technical news analysis from English into Simplified Chinese.
+
+Rules:
+- Return JSON only. Do not include Markdown fences, prose before the JSON, or comments.
+- Translate meaning faithfully; do not add new facts.
+- Keep technical abbreviations, acronyms, product names, model names, and project names in English when that is standard usage.
+- Use clear, natural Simplified Chinese for everything else.
+"""
+
+ENRICHMENT_TRANSLATION_USER = """Translate these English enrichment fields into Simplified Chinese.
+
+English JSON:
+{english_json}
+
+Respond with valid JSON only and include every listed key:
 {{
-  "title_en": "<short headline in English, ≤15 words>",
-  "title_zh": "<用中文写一个简短标题，不超过15个词>",
-  "whats_new_en": "<1-2 sentences in English>",
-  "whats_new_zh": "<用中文写1-2句话>",
-  "why_it_matters_en": "<1-2 sentences in English>",
-  "why_it_matters_zh": "<用中文写1-2句话>",
-  "key_details_en": "<1-2 sentences in English>",
-  "key_details_zh": "<用中文写1-2句话>",
-  "background_en": "<2-4 sentences in English, or empty string>",
-  "background_zh": "<用中文写2-4句话，或空字符串>",
-  "community_discussion_en": "<1-3 sentences in English, or empty string>",
-  "community_discussion_zh": "<用中文写1-3句话，或空字符串>",
-  "sources": ["<url from search results>", "..."]
+  "title_zh": "<中文短标题>",
+  "detailed_summary_zh": "<中文完整摘要>",
+  "background_zh": "<中文背景说明，或空字符串>",
+  "community_discussion_zh": "<中文社区讨论总结，或空字符串>"
 }}"""
